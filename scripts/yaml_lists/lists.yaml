@@ -1,16 +1,36 @@
+# Generated lists. Each key produces wordlists/<key>.txt (sorted, deduped).
+#
+# Per-list options: urls, dynamic_urls, lowercase, remove_comments,
+# min_length, max_length, allow_regex, deny_regex, not_include,
+# allow_control_chars (keep payloads that need raw control bytes),
+# min_keep_ratio (default 0.5: refuse to overwrite a list that would shrink
+# below this fraction of the committed one), and
+# short: {max_lines, max_bytes} -> also build wordlists/short/<key>.txt from
+# custom_wordlists/<key>.txt (curated, first) + top-ranked upstream entries.
+# Any custom_wordlists/<name>.txt without an entry here is picked up
+# automatically as a custom-only list with a short list.
+
+short_defaults:
+  max_lines: 100
+  max_bytes: 65536
+
 lists:
   command_injection:
+    short: {}
     urls:
       - "https://github.com/danielmiessler/SecLists/raw/master/Fuzzing/command-injection-commix.txt"
       - "https://github.com/1N3/IntruderPayloads/raw/master/FuzzLists/command_exec.txt"
   
   crlf:
+    short: {}
     urls: []
 
   dangling_markup:
+    short: {}
     urls: []
 
   file_inclusion_linux:
+    short: {}
     not_include:
       - "C:"
       - "c:"
@@ -22,28 +42,35 @@ lists:
     - "https://github.com/1N3/IntruderPayloads/raw/master/FuzzLists/lfi.txt"
     
   file_inclusion_windows:
+    short: {}
     urls:
       - "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Fuzzing/LFI/Windows/Windows-Paths.txt"
-      - "https://github.com/soffensive/windowsblindread/raw/master/windows-files.txt"
+      - "https://github.com/soffensive/windowsblindread/raw/main/windows-files.txt"
       - "https://github.com/swisskyrepo/PayloadsAllTheThings/raw/master/Directory%20Traversal/Intruder/directory_traversal.txt"
 
   redos:
+    short: {}
     urls: []
   
   ssi_esi:
+    short: {}
     urls:
       - "https://github.com/1N3/IntruderPayloads/raw/master/FuzzLists/ssi_quick.txt"
       - "https://github.com/danielmiessler/SecLists/raw/master/Fuzzing/SSI-Injection-Jhaddix.txt"
 
   ssti:
+    short: {}
     urls:
       - "https://github.com/swisskyrepo/PayloadsAllTheThings/raw/master/Server%20Side%20Template%20Injection/Intruder/ssti.fuzz"
       - "https://github.com/danielmiessler/SecLists/raw/master/Fuzzing/template-engines-expression.txt"
 
   xslt:
+    short: {}
     urls: []
   
   xss_polyglots:
+    short: {}
+    allow_control_chars: true
     urls:
       - "https://github.com/swisskyrepo/PayloadsAllTheThings/raw/master/XSS%20Injection/Intruders/XSS_Polyglots.txt"
       - "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Fuzzing/XSS/Polyglots/XSS-Polyglot-Ultimate-0xsobky.txt"
@@ -53,6 +80,7 @@ lists:
       - "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Fuzzing/XSS/robot-friendly/XSS-Fuzzing.txt"
   
   xss:
+    short: {}
     urls:
       - "https://github.com/1N3/IntruderPayloads/raw/master/FuzzLists/xss_escape_chars.txt"
       - "https://github.com/1N3/IntruderPayloads/raw/master/FuzzLists/xss_find_inject.txt"
@@ -74,6 +102,7 @@ lists:
       - "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Fuzzing/XSS/robot-friendly/XSS-Cheat-Sheet-PortSwigger.txt"
 
   xxe:
+    short: {}
     urls:
       - "https://github.com/danielmiessler/SecLists/raw/master/Fuzzing/XXE-Fuzzing.txt"
       - "https://github.com/danielmiessler/SecLists/raw/master/Fuzzing/XML-FUZZ.txt"
@@ -82,6 +111,7 @@ lists:
       - "https://github.com/1N3/IntruderPayloads/raw/master/FuzzLists/xml-attacks.txt"
 
   sqli:
+    short: {}
     urls:
       - "https://github.com/1N3/IntruderPayloads/raw/master/FuzzLists/sqli_escape_chars.txt"
       - "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Fuzzing/Databases/SQLi/SQLi-Polyglots.txt"

