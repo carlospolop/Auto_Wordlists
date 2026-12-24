@@ -22,8 +22,10 @@ FINAL_WL_DIR = REPO_ROOT / "wordlists"
 SHORT_WL_DIR = FINAL_WL_DIR / "short"
 POOLS_DIR = REPO_ROOT / "scripts" / "short_lists" / "pools"
 
-DEFAULT_SHORT_MAX_LINES = 100
-DEFAULT_SHORT_MAX_BYTES = 64 * 1024
+DEFAULT_SHORT_MAX_LINES = 300
+DEFAULT_SHORT_MAX_BYTES = 128 * 1024
+# How many top-ranked upstream entries are appended after the curated ones.
+DEFAULT_SHORT_UPSTREAM_TOP = 20
 
 # Characters that are never valid in an output line: NUL, CR, the UTF-8
 # replacement character (decoding garbage) and a stray BOM.
@@ -39,13 +41,20 @@ def load_config():
     config.setdefault("lists", {})
     config.setdefault("short_defaults", {})
 
+    for entry in config["lists"].values():
+        entry.setdefault("urls", [])
     # Any curated custom_wordlists/<class>.txt without a lists.yaml entry is a
-    # custom-only list: it still gets wordlists/<class>.txt and a short list.
+    # short-only class: it gets wordlists/short/<class>.txt (no full list,
+    # which would just be a sorted copy of the curated file).
     for custom in sorted(CUSTOM_WL_DIR.glob("*.txt")):
         name = custom.stem
         if name not in config["lists"]:
-            config["lists"][name] = {"urls": [], "short": {}, "_auto": True}
+            config["lists"][name] = {"urls": [], "short": {}, "short_only": True}
     return config
+
+
+def full_list_names(config):
+    return [n for n, e in config["lists"].items() if not e.get("short_only")]
 
 
 def short_settings(config, name):
@@ -59,6 +68,7 @@ def short_settings(config, name):
     settings = {
         "max_lines": DEFAULT_SHORT_MAX_LINES,
         "max_bytes": DEFAULT_SHORT_MAX_BYTES,
+        "upstream_top": DEFAULT_SHORT_UPSTREAM_TOP,
     }
     settings.update(config.get("short_defaults") or {})
     settings.update(short or {})
@@ -78,7 +88,10 @@ def prepare_entry(entry):
 
 
 def normalize_line(raw_line, entry):
-    line = unicodedata.normalize("NFKC", raw_line).strip()
+    # Unicode normalization is opt-in (recon lists): applied to payloads it
+    # would erase fullwidth / compatibility-character filter bypasses.
+    form = entry.get("unicode_normalize")
+    line = (unicodedata.normalize(form, raw_line) if form else raw_line).strip()
     if not line:
         return None
 

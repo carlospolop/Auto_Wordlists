@@ -1,7 +1,8 @@
 """Build wordlists/short/<class>.txt (offline, deterministic).
 
     short = dedupe(custom_wordlists/<class>.txt in file order)
-          + ranked upstream pool (scripts/short_lists/pools/<class>.txt)
+          + top upstream_top entries of the ranked upstream pool
+            (scripts/short_lists/pools/<class>.txt)
           capped at max_lines / max_bytes
 
 Curated entries always come first, in the order curators wrote them. The pool
@@ -37,6 +38,11 @@ def build_short(name, config):
     entry = prepare_entry(config["lists"][name])
     curated = read_custom_ordered(name, entry)
     pool = read_lines(POOLS_DIR / f"{name}.txt")
+
+    # Upstream entries only top up the curated list with the few payloads that
+    # most sources agree on; classes without a curated file use the pool alone.
+    if curated:
+        pool = [line for line in pool if line not in set(curated)][: settings["upstream_top"]]
 
     lines, seen, size, warnings = [], set(), 0, []
     dropped_curated = 0

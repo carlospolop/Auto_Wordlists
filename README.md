@@ -1,7 +1,7 @@
 # Auto_Wordlists
 
 This repo generates practical security wordlists:
-- **`wordlists/short/<class>.txt`** are **short, curated payload lists** (at most 100 lines each by default): the payloads worth trying first for each vulnerability class. Start here.
+- **`wordlists/short/<class>.txt`** are **short, curated payload lists** (at most 300 lines each by default): the payloads worth trying first for each vulnerability class. Start here.
 - The other **`wordlists/*.txt`** files are the full web fuzzing, payload, and recon wordlists. They are regenerated **once a week** and whenever `custom_wordlists/` changes on `main`.
 - **`wordlists/ghdb.json`** contains the Google Hacking Database in JSON format. It is regenerated **once a week**.
 - **`wordlists/trusted_resolvers.txt`** contains DNS resolver IPs. It is a **frozen 2022 snapshot** (deduplicated and sorted); its generation workflow was removed and it is no longer refreshed.
@@ -14,13 +14,17 @@ Long lists are for exhaustive fuzzing; short lists are for when every request co
 
 ```
 wordlists/short/<class>.txt =
-    custom_wordlists/<class>.txt          # curated, in file order, always first
-  + top-ranked upstream entries            # most sources agree on it, then earliest in its source
-  deduplicated, capped at short.max_lines (default 100) and short.max_bytes (default 64 KiB)
+    custom_wordlists/<class>.txt          # curated, verbatim, in file order, always first
+  + up to short.upstream_top (default 20) upstream entries of wordlists/<class>.txt,
+    ranked by how many sources contain them, then how early they appear in their source
+  deduplicated, capped at short.max_lines (default 300) and short.max_bytes (default 128 KiB)
 ```
 
+Placeholders in curated payloads: `{OAST}` = your out-of-band callback host, `{TARGET}` = the target host. Curated files are not lowercased or Unicode-normalized, so case-sensitive entries and encoded bypasses are kept verbatim; magic bytes are written as `\x` escapes.
+
 - **Curators own `custom_wordlists/<class>.txt`.** Put the most useful payloads first: if the file is longer than the cap, only the first entries make it into the short list (CI prints a warning saying how many were left out). The same file is also merged into the full `wordlists/<class>.txt`.
-- **Adding a class** is just adding `custom_wordlists/<class>.txt`; the pipeline picks it up automatically. Add an entry in `scripts/yaml_lists/lists.yaml` to also pull upstream sources or to change the cap (`short: {max_lines: 50}`).
+- **Adding a class** is just adding `custom_wordlists/<class>.txt`; the pipeline picks it up automatically as a short-only class (only `wordlists/short/<class>.txt` is produced). Add an entry in `scripts/yaml_lists/lists.yaml` to also build a full list from upstream sources, or to change the cap (`short: {max_lines: 50}`).
+- `custom_wordlists/file_inclusion_{linux,windows}.txt` are large inputs that feed only the full lists (`short: false`); the short traversal class is `path_traversal`.
 - **After editing `custom_wordlists/`**, run `python3 scripts/short_lists/build_short_lists.py` (offline, instant) and commit `wordlists/short/`. CI fails if the short lists are out of date. The full lists are regenerated automatically after the merge.
 - The upstream ranking is stored in `scripts/short_lists/pools/<class>.txt` and refreshed by the weekly generator.
 

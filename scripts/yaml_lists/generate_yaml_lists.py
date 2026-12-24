@@ -28,6 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from wl_common import (  # noqa: E402
     FINAL_WL_DIR,
     POOLS_DIR,
+    full_list_names,
     load_config,
     normalize_line,
     prepare_entry,
@@ -258,8 +259,8 @@ def main():
     args = parser.parse_args()
 
     config = load_config()
-    names = args.lists or list(config["lists"])
-    unknown = [n for n in names if n not in config["lists"]]
+    names = args.lists or full_list_names(config)
+    unknown = [n for n in names if n not in full_list_names(config)]
     if unknown:
         parser.error(f"unknown list(s): {', '.join(unknown)}")
 

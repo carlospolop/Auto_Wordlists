@@ -1,0 +1,35 @@
+GIF89a;
+GIF89a
+GIF87a
+GIF89a;<?php echo 'UPLOADED'; ?>
+GIF89a/*<svg onload=alert(1)>*/=1;
+\x89PNG\r\n\x1a\n
+\xff\xd8\xff\xe0\x00\x10JFIF
+\xff\xd8\xff\xe1
+\xff\xd8\xff\xdb
+BM
+RIFF....WEBPVP8
+II*\x00
+MM\x00*
+%PDF-1.4
+%PDF-1.7
+PK\x03\x04
+\x1f\x8b\x08
+7z\xbc\xaf\x27\x1c
+Rar!\x1a\x07\x00
+\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1
+MZ
+\x7fELF
+\xca\xfe\xba\xbe
+%!PS-Adobe-3.0
+<?xml version="1.0"?>
+<svg xmlns="http://www.w3.org/2000/svg" onload="alert(document.domain)"/>
+<!DOCTYPE html>
+ftypisom
+ftypmp42
+ID3
+OggS
+fLaC
+\x00\x00\x01\x00
+wOFF
+\x00asm

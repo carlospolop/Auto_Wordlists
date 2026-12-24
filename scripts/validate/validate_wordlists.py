@@ -24,6 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "short_lists"))
 from wl_common import (  # noqa: E402
     CONTROL_CHARS,
     FINAL_WL_DIR,
+    full_list_names,
     FORBIDDEN_CHARS,
     REPO_ROOT,
     SHORT_WL_DIR,
@@ -173,10 +174,10 @@ def main():
                                "python3 scripts/short_lists/build_short_lists.py")
 
     # Every configured big list must exist.
-    for name in config["lists"]:
+    for name in full_list_names(config):
         if not (FINAL_WL_DIR / f"{name}.txt").is_file():
             report.error(FINAL_WL_DIR / f"{name}.txt",
-                         "configured in lists.yaml/custom_wordlists but not generated; run "
+                         "configured in lists.yaml but not generated; run "
                          "python3 scripts/yaml_lists/generate_yaml_lists.py " + name)
 
     if report.errors:
