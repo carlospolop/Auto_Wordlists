@@ -1,16 +1,42 @@
+# Generated lists. Each key produces wordlists/<key>.txt (sorted, deduped).
+#
+# Per-list options: urls, dynamic_urls, lowercase, remove_comments,
+# min_length, max_length, allow_regex, deny_regex, not_include,
+# allow_control_chars (keep payloads that need raw control bytes),
+# min_keep_ratio (default 0.5: refuse to overwrite a list that would shrink
+# below this fraction of the committed one), and
+# unicode_normalize (e.g. NFKC; off by default so payload bypasses survive),
+# short: {max_lines, max_bytes, upstream_top} -> also build
+# wordlists/short/<key>.txt from custom_wordlists/<key>.txt (curated, first)
+# + the upstream_top best-ranked upstream entries; short: false disables it.
+# Any custom_wordlists/<name>.txt without an entry here is picked up
+# automatically as a short-only class (wordlists/short/<name>.txt only);
+# give it an entry with short_only: true to change its caps.
+
+short_defaults:
+  max_lines: 300
+  max_bytes: 131072
+  upstream_top: 20
+
 lists:
   command_injection:
+    short: {}
     urls:
       - "https://github.com/danielmiessler/SecLists/raw/master/Fuzzing/command-injection-commix.txt"
       - "https://github.com/1N3/IntruderPayloads/raw/master/FuzzLists/command_exec.txt"
   
   crlf:
+    short: {}
     urls: []
 
   dangling_markup:
+    short: {}
     urls: []
 
   file_inclusion_linux:
+    # Large custom file feeds the full list only; the short traversal
+    # class is custom_wordlists/path_traversal.txt.
+    short: false
     not_include:
       - "C:"
       - "c:"
@@ -22,28 +48,37 @@ lists:
     - "https://github.com/1N3/IntruderPayloads/raw/master/FuzzLists/lfi.txt"
     
   file_inclusion_windows:
+    # Large custom file feeds the full list only; the short traversal
+    # class is custom_wordlists/path_traversal.txt.
+    short: false
     urls:
       - "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Fuzzing/LFI/Windows/Windows-Paths.txt"
-      - "https://github.com/soffensive/windowsblindread/raw/master/windows-files.txt"
+      - "https://github.com/soffensive/windowsblindread/raw/main/windows-files.txt"
       - "https://github.com/swisskyrepo/PayloadsAllTheThings/raw/master/Directory%20Traversal/Intruder/directory_traversal.txt"
 
   redos:
+    short: {}
     urls: []
   
   ssi_esi:
+    short: {}
     urls:
       - "https://github.com/1N3/IntruderPayloads/raw/master/FuzzLists/ssi_quick.txt"
       - "https://github.com/danielmiessler/SecLists/raw/master/Fuzzing/SSI-Injection-Jhaddix.txt"
 
   ssti:
+    short: {}
     urls:
       - "https://github.com/swisskyrepo/PayloadsAllTheThings/raw/master/Server%20Side%20Template%20Injection/Intruder/ssti.fuzz"
       - "https://github.com/danielmiessler/SecLists/raw/master/Fuzzing/template-engines-expression.txt"
 
   xslt:
+    short: {}
     urls: []
   
   xss_polyglots:
+    short: {}
+    allow_control_chars: true
     urls:
       - "https://github.com/swisskyrepo/PayloadsAllTheThings/raw/master/XSS%20Injection/Intruders/XSS_Polyglots.txt"
       - "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Fuzzing/XSS/Polyglots/XSS-Polyglot-Ultimate-0xsobky.txt"
@@ -53,6 +88,7 @@ lists:
       - "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Fuzzing/XSS/robot-friendly/XSS-Fuzzing.txt"
   
   xss:
+    short: {}
     urls:
       - "https://github.com/1N3/IntruderPayloads/raw/master/FuzzLists/xss_escape_chars.txt"
       - "https://github.com/1N3/IntruderPayloads/raw/master/FuzzLists/xss_find_inject.txt"
@@ -74,6 +110,7 @@ lists:
       - "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Fuzzing/XSS/robot-friendly/XSS-Cheat-Sheet-PortSwigger.txt"
 
   xxe:
+    short: {}
     urls:
       - "https://github.com/danielmiessler/SecLists/raw/master/Fuzzing/XXE-Fuzzing.txt"
       - "https://github.com/danielmiessler/SecLists/raw/master/Fuzzing/XML-FUZZ.txt"
@@ -82,6 +119,7 @@ lists:
       - "https://github.com/1N3/IntruderPayloads/raw/master/FuzzLists/xml-attacks.txt"
 
   sqli:
+    short: {}
     urls:
       - "https://github.com/1N3/IntruderPayloads/raw/master/FuzzLists/sqli_escape_chars.txt"
       - "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Fuzzing/Databases/SQLi/SQLi-Polyglots.txt"
@@ -101,6 +139,7 @@ lists:
       - "https://github.com/maurosoria/dirsearch/raw/master/db/dicc.txt"
 
   dns_subdomains_standard:
+    unicode_normalize: NFKC
     lowercase: true
     remove_comments: true
     max_length: 63
@@ -110,6 +149,7 @@ lists:
       - "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/DNS/subdomains-top1million-110000.txt"
 
   http_api_routes_core:
+    unicode_normalize: NFKC
     lowercase: true
     remove_comments: true
     min_length: 2
@@ -124,6 +164,7 @@ lists:
       - "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/api/api-endpoints-res.txt"
 
   http_api_routes_realworld:
+    unicode_normalize: NFKC
     lowercase: true
     remove_comments: true
     max_length: 180
@@ -138,6 +179,7 @@ lists:
         prefix: "httparchive_apiroutes_"
 
   http_dirs_realworld:
+    unicode_normalize: NFKC
     lowercase: true
     remove_comments: true
     max_length: 160
@@ -152,6 +194,7 @@ lists:
         prefix: "httparchive_directories_1m_"
 
   http_headers_hidden:
+    unicode_normalize: NFKC
     lowercase: true
     remove_comments: true
     max_length: 100
@@ -161,6 +204,7 @@ lists:
       - "https://raw.githubusercontent.com/PortSwigger/param-miner/master/resources/headers"
 
   http_params_realworld:
+    unicode_normalize: NFKC
     lowercase: true
     remove_comments: true
     min_length: 2
@@ -178,6 +222,7 @@ lists:
         prefix: "httparchive_parameters_top_1m_"
 
   usernames_default:
+    unicode_normalize: NFKC
     lowercase: true
     remove_comments: true
     max_length: 64
@@ -185,3 +230,16 @@ lists:
       - "\\s"
     urls:
       - "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Usernames/cirt-default-usernames.txt"
+
+  # Short-only curated classes that intentionally exceed the default cap.
+  http_api_routes_short:
+    short_only: true
+    short: {max_lines: 600}
+
+  http_dirs_short:
+    short_only: true
+    short: {max_lines: 600}
+
+  sensitive_files:
+    short_only: true
+    short: {max_lines: 400}

@@ -2,36 +2,48 @@ name: generate_ghdb_wl
 
 on:
   schedule:
-    - cron: '0 0 * * 0' #At 00:00 on Sunday
+    - cron: '0 0 * * 0' # At 00:00 on Sunday
   workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: generate_ghdb_wl
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    # The scraper fetches one description per dork (~8k requests, ~1h).
+    timeout-minutes: 180
     steps:
-      - name: Checkout Repo
-        uses: actions/checkout@master
+      - name: Checkout repo
+        uses: actions/checkout@v4
 
       - name: Setup Python
-        uses: actions/setup-python@v2.2.2
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
 
-      - name: Install scraper_ghdb
-        run: python3 -m pip install -r scripts/ghdb_scraper/requirements.txt
+      - name: Install dependencies
+        run: python3 -m pip install -r scripts/ghdb_scraper/requirements.txt -r scripts/requirements.txt
 
-      - name: Run scraper_ghdb
+      - name: Run ghdb scraper
         run: python3 scripts/ghdb_scraper/ghdb_scraper.py -o "wordlists/ghdb.json"
 
-      - name: Create local changes
-        run: git add wordlists/ghdb.json
+      - name: Validate wordlists
+        run: python3 scripts/validate/validate_wordlists.py
 
-      - name: Commit results to Github
+      - name: Commit and push changes
         run: |
-            git config --local user.email ""
-            git config --global user.name "ghdb"
-            git commit -m "Bot ghdb auto update" -a --allow-empty
-
-      - name: Push changes
-        uses: ad-m/github-push-action@master
-        with:
-           github_token: ${{ secrets.GITHUB_TOKEN }}
-           branch: ${{ github.ref }}
+          git config user.name "ghdb"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add wordlists/ghdb.json
+          if git diff --cached --quiet; then
+            echo "No GHDB changes"
+            exit 0
+          fi
+          git commit -m "Bot ghdb auto update"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

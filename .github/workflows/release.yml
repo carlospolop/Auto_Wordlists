@@ -1,0 +1,82 @@
+name: release
+
+# Stable, pinnable snapshots for downstream images.
+#   - Tags are calendar versions: vYYYY.MM.DD (a ".N" suffix if cut twice a day).
+#   - Cut automatically on the 1st of every month (only if main changed since
+#     the last tag) or on demand via "Run workflow".
+#   - Each release attaches SHA256SUMS for every file under wordlists/ and a
+#     wordlists-short.tar.gz with the short curated lists.
+# Pin either the tag or, for immutability, the commit SHA it points to.
+
+on:
+  schedule:
+    - cron: '0 6 1 * *' # 06:00 on the 1st of every month
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to create (default: vYYYY.MM.DD)'
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: python3 -m pip install -r scripts/requirements.txt
+
+      - name: Validate wordlists
+        run: python3 scripts/validate/validate_wordlists.py
+
+      - name: Pick tag
+        id: tag
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+        run: |
+          last=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+          if [ -n "$last" ] && [ "$(git rev-list -n1 "$last")" = "$(git rev-parse HEAD)" ] && [ -z "$INPUT_TAG" ]; then
+            echo "HEAD is already released as $last; nothing to do"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          tag="${INPUT_TAG:-v$(date -u +%Y.%m.%d)}"
+          base="$tag"; n=1
+          while git rev-parse -q --verify "refs/tags/$tag" >/dev/null; do tag="$base.$n"; n=$((n+1)); done
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+
+      - name: Build release assets
+        if: steps.tag.outputs.skip == 'false'
+        run: |
+          mkdir -p dist
+          find wordlists -type f ! -name '.gitkeep' -print0 | sort -z | xargs -0 sha256sum > dist/SHA256SUMS
+          tar -czf dist/wordlists-short.tar.gz wordlists/short
+
+      - name: Create tag and release
+        if: steps.tag.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "Auto_Wordlists $TAG"
+          git push origin "refs/tags/$TAG"
+          gh release create "$TAG" dist/SHA256SUMS dist/wordlists-short.tar.gz \
+            --title "Auto_Wordlists $TAG" \
+            --notes "Validated snapshot of main at $(git rev-parse HEAD). Pin this tag or the commit SHA; verify files with SHA256SUMS."

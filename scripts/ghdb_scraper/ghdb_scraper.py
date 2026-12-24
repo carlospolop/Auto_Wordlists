@@ -3,12 +3,14 @@
 # Standard Python libraries.
 import argparse
 import json
+import os
 import time
 import re
 import validators
 
 # Third party Python libraries.
 import requests
+import requests.adapters
 from bs4 import BeautifulSoup  # noqa
 
 # Custom Python libraries.
@@ -57,9 +59,35 @@ headers = {
 def check_domain(data):
     return validators.domain(data) is True
 
-def get_dork_description(url_path):
+SESSION = requests.Session()
+SESSION.mount("https://", requests.adapters.HTTPAdapter(max_retries=requests.adapters.Retry(
+    total=3, backoff_factor=1, status_forcelist=(429, 500, 502, 503, 504))))
+PREVIOUS_DESCRIPTIONS = {}
+FAILED_DESCRIPTIONS = 0
+
+
+def load_previous_descriptions(json_path):
+    """Descriptions from the last committed ghdb.json, reused when a single
+    description request fails so one flaky request can't kill a 1h run."""
+    try:
+        with open(json_path, encoding="utf-8") as fh:
+            for dorks in json.load(fh).values():
+                for item in dorks:
+                    PREVIOUS_DESCRIPTIONS[item["dork"]] = item.get("description", "")
+    except (OSError, ValueError, KeyError, AttributeError):
+        pass
+
+
+def get_dork_description(url_path, dork=""):
+    global FAILED_DESCRIPTIONS
     url = f"https://www.exploit-db.com{url_path}"
-    response = requests.get(url, headers=headers, verify=True, timeout=10.0)
+    try:
+        response = SESSION.get(url, headers=headers, verify=True, timeout=20.0)
+        response.raise_for_status()
+    except requests.RequestException as e:
+        FAILED_DESCRIPTIONS += 1
+        print(f"[-] Description fetch failed for {url}: {e}")
+        return PREVIOUS_DESCRIPTIONS.get(dork, "")
     soup = BeautifulSoup(response.content, "html.parser")
     meta = soup.find_all('meta')
     for tag in meta:
@@ -86,11 +114,12 @@ def retrieve_google_dorks(json_path, save_individual_categories):
 
     url = "https://www.exploit-db.com/google-hacking-database"
 
-    response = requests.get(url, headers=headers, verify=True, timeout=10.0)
+    load_previous_descriptions(json_path)
+    response = SESSION.get(url, headers=headers, verify=True, timeout=60.0)
 
     if response.status_code != 200:
-        print(f"[-] Error retrieving google dorks from: {url}")
-        return
+        # Fail loudly: the workflow must go red instead of committing nothing.
+        raise SystemExit(f"[-] Error retrieving google dorks from: {url} ({response.status_code})")
 
     # Extract json data.
     json_response = response.json()
@@ -143,7 +172,7 @@ def retrieve_google_dorks(json_path, save_individual_categories):
                 # "<a href=\"/ghdb/5052\">inurl:_cpanel/forgotpwd</a>"
                 soup = BeautifulSoup(dork["url_title"], "html.parser")
                 extracted_dork = soup.find("a").contents[0]
-                description = get_dork_description(soup.find("a")["href"]).replace("\n\n","\n").replace("\n\n","\n").replace("\n\n","\n").replace("\n\n","\n").strip()
+                description = get_dork_description(soup.find("a")["href"], extracted_dork).replace("\n\n","\n").replace("\n\n","\n").replace("\n\n","\n").replace("\n\n","\n").strip()
                 DORK = FIX_DORK(extracted_dork)
                 if DORK != "" and len(DORK) > 5:
                     if len(description) == 0:
@@ -151,9 +180,16 @@ def retrieve_google_dorks(json_path, save_individual_categories):
                     MYDORKS[DORKS_TYPE].append({"dork": extracted_dork, "description": description})
                 #fh.write(f"{extracted_dork}\n")
 
-    #SAVE MYDORKS INSIDE A FILE
-    with open(json_path, "w", encoding="utf-8") as json_file:
+    total_saved = sum(len(v) for v in MYDORKS.values())
+    if total_saved == 0 or FAILED_DESCRIPTIONS > max(50, total_saved // 10):
+        raise SystemExit(f"[-] Refusing to overwrite {json_path}: {total_saved} dorks, "
+                         f"{FAILED_DESCRIPTIONS} failed description requests")
+
+    #SAVE MYDORKS INSIDE A FILE (write to a temp file first so a crash never truncates it)
+    tmp_path = f"{json_path}.tmp"
+    with open(tmp_path, "w", encoding="utf-8") as json_file:
         json.dump(MYDORKS, json_file)
+    os.replace(tmp_path, json_path)
 
     print(f"[*] Total Google dorks retrieved: {total_records}")
 

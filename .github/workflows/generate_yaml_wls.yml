@@ -2,36 +2,69 @@ name: generate_yaml_wls
 
 on:
   schedule:
-    - cron: '0 0 * * 6' #At 00:00 on Saturday
+    - cron: '0 0 * * 6' # At 00:00 on Saturday
   workflow_dispatch:
+  # Regenerate right after curated inputs or the pipeline change on main, so
+  # wordlists/<class>.txt and wordlists/short/<class>.txt never lag behind.
+  push:
+    branches: [main]
+    paths:
+      - 'custom_wordlists/**'
+      - 'scripts/yaml_lists/**'
+      - 'scripts/short_lists/**'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: generate_yaml_wls
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - name: Checkout Repo
-        uses: actions/checkout@master
+      - name: Checkout repo
+        uses: actions/checkout@v4
 
       - name: Setup Python
-        uses: actions/setup-python@v2.2.2
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
 
       - name: Install dependencies
-        run: python3 -m pip install PyYAML requests
+        run: python3 -m pip install -r scripts/requirements.txt
 
-      - name: Run generate_yaml_lists
+      # Exits non-zero if any upstream source is dead or a list would shrink
+      # suspiciously. Lists whose sources succeeded are still regenerated and
+      # committed; the job is failed at the end so the breakage is visible.
+      - name: Generate wordlists
+        id: generate
+        continue-on-error: true
         run: python3 scripts/yaml_lists/generate_yaml_lists.py
 
-      - name: Create local changes
-        run: git add .
+      - name: Build short lists
+        run: python3 scripts/short_lists/build_short_lists.py
 
-      - name: Commit results to Github
+      - name: Validate wordlists
+        run: python3 scripts/validate/validate_wordlists.py
+
+      - name: Commit and push changes
         run: |
-            git config --local user.email ""
-            git config --global user.name "yamllists"
-            git commit -m "Bot yamllists auto update" -a --allow-empty
+          git config user.name "yamllists"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A wordlists scripts/short_lists/pools
+          if git diff --cached --quiet; then
+            echo "No wordlist changes"
+            exit 0
+          fi
+          git commit -m "Bot yamllists auto update"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
 
-      - name: Push changes
-        uses: ad-m/github-push-action@master
-        with:
-           github_token: ${{ secrets.GITHUB_TOKEN }}
-           branch: ${{ github.ref }}
+      - name: Fail if any source failed
+        if: steps.generate.outcome == 'failure'
+        run: |
+          echo "::error::One or more sources failed; see the 'Generate wordlists' step."
+          exit 1

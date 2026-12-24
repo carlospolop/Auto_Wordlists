@@ -1,0 +1,49 @@
+# Validation rules for everything under wordlists/ (scripts/validate/validate_wordlists.py).
+#
+# Every *.txt list must be: non-empty, valid UTF-8, LF line endings, newline-
+# terminated, free of blank lines, surrounding whitespace, NUL / CR / U+FFFD /
+# BOM, and duplicate lines. Control characters (other than TAB) are only
+# allowed in lists that set allow_control_chars in lists.yaml.
+#
+# Ordering:
+#   sorted  -> lines must be in byte (C locale / code point) order. Default for
+#              the big generated lists; makes diffs stable and reviewable.
+#   short   -> priority order produced by build_short_lists.py; checked by
+#              rebuilding and comparing (wordlists/short/*.txt).
+#   any     -> no ordering requirement.
+#
+# Budgets: max_bytes is a hard ceiling (GitHub rejects files > 100 MB and
+# huge lists defeat the purpose); min_lines catches truncated regenerations.
+
+defaults:
+  ordering: sorted
+  max_bytes: 5000000      # 5 MB unless overridden below
+  min_lines: 5
+
+short_defaults:
+  ordering: short
+  min_lines: 3
+  # max_lines / max_bytes come from short settings in lists.yaml
+
+files:
+  bf_directories.txt:            {max_bytes: 5000000,  min_lines: 150000}
+  dns_subdomains_standard.txt:   {max_bytes: 2500000,  min_lines: 80000}
+  http_api_routes_core.txt:      {max_bytes: 500000,   min_lines: 5000}
+  http_api_routes_realworld.txt: {max_bytes: 25000000, min_lines: 200000}
+  http_dirs_realworld.txt:       {max_bytes: 40000000, min_lines: 400000}
+  http_headers_hidden.txt:       {max_bytes: 100000,   min_lines: 800}
+  http_params_realworld.txt:     {max_bytes: 10000000, min_lines: 200000}
+  usernames_default.txt:         {max_bytes: 50000,    min_lines: 500}
+  command_injection.txt:         {max_bytes: 2000000,  min_lines: 5000}
+  file_inclusion_linux.txt:      {max_bytes: 500000,   min_lines: 1500}
+  file_inclusion_windows.txt:    {max_bytes: 2000000,  min_lines: 5000}
+  xss_portswigger.txt:           {max_bytes: 1000000,  min_lines: 4000}
+  sqli.txt:                      {max_bytes: 500000,   min_lines: 500}
+  xss.txt:                       {max_bytes: 1000000,  min_lines: 1000}
+  # Frozen 2022 snapshot (its workflow was removed); not regenerated.
+  trusted_resolvers.txt:         {max_bytes: 1000000,  min_lines: 10000}
+
+json:
+  ghdb.json:
+    max_bytes: 10000000
+    min_entries: 5000      # total dorks across all categories

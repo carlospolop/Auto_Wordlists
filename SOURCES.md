@@ -1,7 +1,7 @@
 # Sources
 
 Generated web fuzzing, payload, and recon lists are declared in `scripts/yaml_lists/lists.yaml`.
-The generator normalizes UTF-8/LF output, removes duplicates, and applies per-list filters where a source is known to contain comments, symbols, full URLs, overlong artifacts, or other low-signal entries.
+The generator normalizes UTF-8/LF output, drops lines with NUL/U+FFFD/BOM garbage or unexpected control characters, removes duplicates, sorts, and applies per-list filters where a source is known to contain comments, symbols, full URLs, overlong artifacts, or other low-signal entries.
 
 ## Recon and Discovery
 
@@ -82,8 +82,9 @@ The injection files in `custom_wordlists/` are hand-curated short lists (roughly
 
 | Output | Source | Notes |
 | --- | --- | --- |
-| `trusted_resolvers.txt` | Resolver generation workflow | Generated every 8 hours |
+| `trusted_resolvers.txt` | Former resolver generation workflow (removed) | Frozen 2022 snapshot, deduplicated and sorted; not refreshed |
 | `ghdb.json` | Google Hacking Database scraper | Generated weekly |
+| `short/<class>.txt` | `custom_wordlists/<class>.txt` + the upstream sources of `<class>.txt` | Curated entries first, then upstream entries ranked by number of sources and source position; deduped and capped (see README) |
 
 ## Source Selection Rules
 

