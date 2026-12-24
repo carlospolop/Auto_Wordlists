@@ -32,6 +32,28 @@ The generator normalizes UTF-8/LF output, removes duplicates, and applies per-li
 | `xxe.txt` | SecLists, PayloadsAllTheThings, IntruderPayloads | Mixed permissive/source-specific project licenses | Exact-line dedupe |
 | `crlf.txt`, `dangling_markup.txt`, `redos.txt`, `xslt.txt` | Local `custom_wordlists/` files | Project-local content | Exact-line dedupe |
 
+## Curated Short Lists (non-injection web classes)
+
+Hand-curated, high-signal inputs in `custom_wordlists/` intended for the fast/short tier. Placeholders: `{OAST}` = your out-of-band callback host, `{TARGET}` = the target's own host/domain. Lines are deduplicated and kept NFKC-stable (Unicode bypasses are stored percent-encoded so normalization does not erase them).
+
+| Input | Class | Built from / inspired by | Notes |
+| --- | --- | --- | --- |
+| `ssrf.txt` | SSRF | HackTricks SSRF + URL-format-bypass pages, PayloadsAllTheThings SSRF, Orange Tsai "A New Era of SSRF", AWS/GCP/Azure/OCI/Alibaba/DO/OpenStack metadata docs | Loopback encodings, IPv6, cloud metadata, parser confusion, alt schemes, rebinding helpers |
+| `open_redirect.txt` | Open redirect | HackTricks Open Redirect, PayloadsAllTheThings Open Redirect | Slash/backslash/scheme/whitespace/`@`/encoding bypasses, `javascript:`/`data:` |
+| `file_upload_extensions.txt`, `file_upload_content_types.txt`, `file_upload_magic_bytes.txt` | File upload | HackTricks File Upload, PayloadsAllTheThings Upload Insecure Files, file-signature tables | Executable/alt extensions, double/null/trailing-char tricks; MIME spoofing; magic bytes in `\x` escape notation (write them as raw bytes) |
+| `http_params_hidden.txt`, `http_headers_hidden_short.txt` | Hidden params / headers | Arjun/Param Miner top hits, HackTricks 403 bypass + special headers | Short top tier; the broad lists stay in `http_params_realworld.txt` / `http_headers_hidden.txt` |
+| `http_api_routes_short.txt`, `http_dirs_short.txt` | Content discovery | SecLists, Assetnote, dirsearch, HackTricks per-technology pages | ~500 each: API docs, auth, actuator, debug, VCS, admin, backups, framework/devops/AI-tool panels |
+| `sensitive_files.txt` | Sensitive files | HackTricks, SecLists `Discovery/Web-Content` backup/config lists | Env, VCS, cloud creds, IaC state, framework configs, DB dumps, archives, logs |
+| `default_credentials.txt` | Default creds | SecLists `Passwords/Default-Credentials`, vendor documentation, Mirai IoT list | `user:pass`, empty password as `user:` |
+| `jwt_secrets.txt` | JWT weak secrets | wallarm/jwt-secrets, framework docs/tutorial defaults | Case-sensitive, do not lowercase |
+| `cors_origins.txt` | CORS | PortSwigger CORS research, HackTricks CORS bypass | `null`, prefix/suffix/special-char/subdomain/local/scheme origins |
+| `host_header_values.txt`, `forwarded_header_values.txt` | Host / X-Forwarded-* spoofing | PortSwigger Host header research, HackTricks | Values only; pair with headers from `http_headers_hidden_short.txt` |
+| `prototype_pollution.txt` | Prototype pollution | BlackFan client-side-prototype-pollution, PortSwigger server-side PP research, HackTricks | Query/hash/JSON vectors, safe detection gadgets, known client/server gadgets |
+| `http_methods.txt` | HTTP methods | RFC 9110/WebDAV RFC 4918, HackTricks | Verbs plus method-override headers/params |
+| `mass_assignment_fields.txt` | Mass assignment | OWASP API Security (API3/API6), HackTricks | Privilege, billing, verification, ownership and tenancy fields |
+| `idor_patterns.txt` | IDOR | HackTricks IDOR, PortSwigger access-control labs | ID mutations: neighbours, encodings, arrays/HPP, type juggling, boundaries, UUID/hash/base64 forms |
+| `dangling_markup.txt` | Dangling markup | HackTricks Dangling Markup, PortSwigger "Evading CSP with dangling markup" | Original tag-injection probes plus `img`/`meta`/`base`/`form`/`style` exfil payloads |
+
 ## Other Generated Files
 
 | Output | Source | Notes |
