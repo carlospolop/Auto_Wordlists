@@ -54,6 +54,30 @@ Hand-curated, high-signal inputs in `custom_wordlists/` intended for the fast/sh
 | `idor_patterns.txt` | IDOR | HackTricks IDOR, PortSwigger access-control labs | ID mutations: neighbours, encodings, arrays/HPP, type juggling, boundaries, UUID/hash/base64 forms |
 | `dangling_markup.txt` | Dangling markup | HackTricks Dangling Markup, PortSwigger "Evading CSP with dangling markup" | Original tag-injection probes plus `img`/`meta`/`base`/`form`/`style` exfil payloads |
 
+## Curated Short Injection Lists
+
+The injection files in `custom_wordlists/` are hand-curated short lists (roughly 30-300 lines each): one or two payloads per distinct technique, encoding, or engine, favouring probes with a clear oracle (reflected marker such as `zq`/`xxezq`/`crlfzq`, `7*7`→`49`, a 5-second delay, or a callback). They contain no destructive statements (no `DROP`, `rm`, `shutdown`). `{OAST}` is a placeholder for an out-of-band callback host (Burp Collaborator, interactsh, etc.); replace it before use.
+
+| Custom file | Coverage | Curated from |
+| --- | --- | --- |
+| `sqli.txt` | Breakers, boolean pairs, ORDER BY/UNION column probing, WAF-style spacing/comment/case bypasses, per-DB fingerprints (MySQL, PostgreSQL, MSSQL, Oracle, SQLite, DB2, HSQLDB, Firebird, ClickHouse) | PayloadsAllTheThings SQL Injection, PortSwigger SQL injection cheat sheet, HackTricks SQL Injection, existing `wordlists/sqli.txt` sources |
+| `sqli_auth_bypass.txt` | Login-form OR/comment bypasses across quote and parenthesis contexts, UNION-forged rows | PayloadsAllTheThings (Authentication Bypass), HackTricks Login Bypass |
+| `sqli_time_based.txt` | Delay primitives per DB (SLEEP/BENCHMARK, pg_sleep, WAITFOR, DBMS_PIPE, heavy queries for SQLite/DB2/Oracle) plus conditional pairs | PortSwigger SQLi cheat sheet, PayloadsAllTheThings, IntruderPayloads `sqli-time-based.txt` |
+| `sqli_error_based.txt` | Error-message extraction per DB (extractvalue/updatexml/floor-rand, CAST/CONVERT, CTXSYS/XMLType/utl_inaddr, conditional divide-by-zero) | PortSwigger SQLi cheat sheet, PayloadsAllTheThings, HackTricks |
+| `nosqli.txt` | MongoDB operator injection (URL-param and JSON forms), `$where`/JS injection, regex extraction, time-based, CouchDB endpoints | PayloadsAllTheThings NoSQL Injection, HackTricks NoSQL injection |
+| `xss.txt` | HTML/attribute/JS-string/template-literal/URL contexts, tag-closing breakouts, no-interaction event handlers, no-parentheses and keyword-splitting bypasses, entity/URL/unicode encodings, AngularJS/Vue CSTI, mXSS, OAST exfil | PortSwigger XSS cheat sheet, PayloadsAllTheThings XSS Injection, HackTricks XSS, previous `custom_wordlists/xss.txt` |
+| `xss_polyglots.txt` | Multi-context polyglots (0xsobky, Rsnake, Gareth Heyes style) | PayloadsAllTheThings `XSS_Polyglots.txt`, SecLists Polyglots, previous custom list |
+| `ssti.txt` | Detection-first probes (`${{<%[%'"}}%\`, `7*7`, `7*'7'`) then engine-specific confirmation for Jinja2, Twig, Django, Tornado, FreeMarker, Velocity, Thymeleaf/Spring EL, OGNL, JSP EL, ERB, Slim, Handlebars, Pug, EJS, Nunjucks, doT, Smarty, Razor, Liquid, Mako | HackTricks SSTI, PayloadsAllTheThings SSTI, PortSwigger SSTI research |
+| `command_injection.txt` | Every separator/encoding with `id`, time-based (`sleep`, `ping`, `timeout`, `Start-Sleep`), quote/backtick/`$()` contexts, `${IFS}`/glob/quote-splitting filter bypasses, Windows variants, DNS/HTTP OAST, argument injection, eval sinks | PayloadsAllTheThings Command Injection, HackTricks Command Injection, commix and IntruderPayloads (existing sources), previous custom list |
+| `crlf.txt` | Header injection (`Set-Cookie`/custom marker) through raw, double/triple-encoded, unicode (`%E5%98%8A%E5%98%8D`, `%c4%8a`), and line-separator encodings; response splitting to XSS; `Location`/CORS/`Link` injection | HackTricks CRLF, PayloadsAllTheThings CRLF Injection, previous custom list |
+| `ssi_esi.txt` | SSI echo/config/include/exec detection; ESI include/vars/debug/remove/comment detection, cookie exfil, header injection | HackTricks SSI/ESI Injection, GoSecure ESI research, IntruderPayloads, SecLists |
+| `xxe.txt` | Internal entity marker, file/php filter/expect/jar/netdoc schemes, OOB parameter entities, error-based exfil, local DTD repurposing, XInclude, SVG/SOAP/RSS/XMP carriers, UTF-7/UTF-16 encodings | PortSwigger XXE, HackTricks XXE, PayloadsAllTheThings XXE Injection |
+| `xslt.txt` | Processor fingerprinting, `document()`/`unparsed-text()` reads, include/import SSRF, PHP/Xalan/Saxon/.NET extension RCE probes | PayloadsAllTheThings XSLT Injection, HackTricks XSLT |
+| `ldap.txt` | Filter breakers, wildcard and always-true filters, OR/AND injection, auth bypass, attribute discovery, null-byte truncation | HackTricks LDAP Injection, PayloadsAllTheThings LDAP Injection |
+| `xpath.txt` | Breakers, boolean pairs, union-node selection, blind extraction primitives, XPath 2.0 `doc()` OAST | HackTricks XPATH Injection, PayloadsAllTheThings XPATH Injection, OWASP |
+| `path_traversal.txt` | `/etc/passwd` and `win.ini` through depth, URL/double/triple encoding, overlong UTF-8, IIS `%u`, nested/stripped sequences, Tomcat `..;/`, null-byte and suffix tricks, UNC paths, PHP and other wrapper schemes | PayloadsAllTheThings Directory Traversal and File Inclusion, PortSwigger path traversal, HackTricks File Inclusion |
+| `redos.txt` | Catastrophic-backtracking regex patterns (for regex-injection sinks) and long evil inputs ending in a mismatching character | OWASP ReDoS, HackTricks Regular expression Denial of Service, previous custom list |
+
 ## Other Generated Files
 
 | Output | Source | Notes |
