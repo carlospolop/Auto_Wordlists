@@ -44,6 +44,7 @@ Hand-curated, high-signal inputs in `custom_wordlists/` intended for the fast/sh
 | `http_params_hidden.txt`, `http_headers_hidden_short.txt` | Hidden params / headers | Arjun/Param Miner top hits, HackTricks 403 bypass + special headers | Short top tier; the broad lists stay in `http_params_realworld.txt` / `http_headers_hidden.txt` |
 | `http_api_routes_short.txt`, `http_dirs_short.txt` | Content discovery | SecLists, Assetnote, dirsearch, HackTricks per-technology pages | ~500 each: API docs, auth, actuator, debug, VCS, admin, backups, framework/devops/AI-tool panels |
 | `sensitive_files.txt` | Sensitive files | HackTricks, SecLists `Discovery/Web-Content` backup/config lists | Env, VCS, cloud creds, IaC state, framework configs, DB dumps, archives, logs |
+| `backup_file_names.txt` | Leftover copies | HackTricks, FuzzDB and SecLists backup extensions, editor and desktop copy conventions | Name patterns, most likely first, URL-encoded and relative to the file's or folder's parent: `{NAME}` = `file.ext`, `{STEM}`, `{EXT}`, `{FOLDER}` = a folder name |
 | `default_credentials.txt` | Default creds | SecLists `Passwords/Default-Credentials`, vendor documentation, Mirai IoT list | `user:pass`, empty password as `user:` |
 | `jwt_secrets.txt` | JWT weak secrets | wallarm/jwt-secrets, framework docs/tutorial defaults | Case-sensitive, do not lowercase |
 | `cors_origins.txt` | CORS | PortSwigger CORS research, HackTricks CORS bypass | `null`, prefix/suffix/special-char/subdomain/local/scheme origins |
