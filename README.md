@@ -20,7 +20,7 @@ wordlists/short/<class>.txt =
   deduplicated, capped at short.max_lines (default 300) and short.max_bytes (default 128 KiB)
 ```
 
-Placeholders in curated payloads: `{OAST}` = your out-of-band callback host, `{TARGET}` = the target host. Curated files are not lowercased or Unicode-normalized, so case-sensitive entries and encoded bypasses are kept verbatim; magic bytes are written as `\x` escapes.
+Placeholders in curated payloads: `{OAST}` = your out-of-band callback host, `{TARGET}` = the target host. `backup_file_names.txt` instead uses `{NAME}` (`file.ext`), `{STEM}`, `{EXT}` and `{FOLDER}`, filled from real names. Curated files are not lowercased or Unicode-normalized, so case-sensitive entries and encoded bypasses are kept verbatim; magic bytes are written as `\x` escapes.
 
 - **Curators own `custom_wordlists/<class>.txt`.** Put the most useful payloads first: if the file is longer than the cap, only the first entries make it into the short list (CI prints a warning saying how many were left out). The same file is also merged into the full `wordlists/<class>.txt`.
 - **Adding a class** is just adding `custom_wordlists/<class>.txt`; the pipeline picks it up automatically as a short-only class (only `wordlists/short/<class>.txt` is produced). Add an entry in `scripts/yaml_lists/lists.yaml` to also build a full list from upstream sources, or to change the cap (`short: {max_lines: 50}`).
